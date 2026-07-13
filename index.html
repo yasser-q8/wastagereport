@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقرير توالف المطاعم - شركة نايف للأغذية</title>
+    <link rel="icon" href="https://i.postimg.cc/NM2zJWZD/NAIF-LOGO.jpg" type="image/jpeg">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+        .company-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .company-header h1 {
+            font-size: 1.8rem;
+            color: #b02a37;
+            margin: 0;
+        }
+        .company-header .subtitle {
+            font-size: 1rem;
+            color: #6c757d;
+            margin: 0;
+        }
+        .company-logo {
+            height: 60px;
+            width: auto;
+        }
+        .controls-section {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .upload-btn {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            font-weight: bold;
+            padding: 12px 25px;
+            border-radius: 30px;
+            border: none;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            width: 100%;
+            display: block;
+            text-align: center;
+            cursor: pointer;
+        }
+        .upload-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 20px rgba(40, 167, 69, 0.3);
+        }
+        .upload-btn input[type="file"] {
+            display: none;
+        }
+        .filter-section {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 10px;
+        }
+        .filter-section .form-select {
+            min-width: 180px;
+        }
+        .restaurant-checkboxes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 10px 0;
+            max-height: 120px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            background: #fafafa;
+        }
+        .restaurant-checkboxes .form-check {
+            margin-left: 15px;
+            display: inline-flex;
+            align-items: center;
+        }
+        .restaurant-checkboxes .form-check-input {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+        }
+        .restaurant-checkboxes .form-check-label {
+            font-size: 0.9rem;
+            margin-right: 8px;
+            cursor: pointer;
+        }
+        .search-box {
+            margin: 10px 0;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px;
+            border-radius: 25px;
+            border: 2px solid #ddd;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+        .search-box input:focus {
+            border-color: #b02a37;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(176, 42, 55, 0.1);
+        }
+        #pdf-content {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            width: 100%;
+            overflow-x: auto;
+        }
+        .table-container {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+        table {
+            width: 100%;
+            min-width: 700px;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        th {
+            background-color: #212529 !important;
+            color: white !important;
+            cursor: pointer;
+            user-select: none;
+            padding: 8px 10px;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        td {
+            padding: 8px 10px;
+            white-space: nowrap;
+        }
+        /* تنسيق الصف الشاذ - خلفية حمراء ونص أبيض (مأخوذ من الكود الذي يعمل) */
+        .high-wastage {
+            background-color: #dc3545 !important;
+            color: #ffffff !important;
+        }
+        .high-wastage td {
+            background-color: #dc3545 !important;
+            color: #ffffff !important;
+            font-weight: 600;
+        }
+        .summary-card {
+            background-color: #fff3cd;
+            border-right: 5px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .table th[data-sort]::after {
+            content: " ↕";
+            opacity: 0.3;
+        }
+        .table th[data-sort].sort-asc::after {
+            content: " ↑";
+            opacity: 1;
+        }
+        .table th[data-sort].sort-desc::after {
+            content: " ↓";
+            opacity: 1;
+        }
+        .btn-pdf {
+            background: #dc3545;
+            color: white;
+            font-weight: bold;
+            padding: 10px 25px;
+            border-radius: 8px;
+            border: none;
+            transition: 0.3s;
+        }
+        .btn-pdf:hover {
+            background: #c82333;
+            transform: scale(1.02);
+        }
+        .btn-excel {
+            background: #28a745;
+            color: white;
+            font-weight: bold;
+            padding: 10px 25px;
+            border-radius: 8px;
+            border: none;
+            transition: 0.3s;
+        }
+        .btn-excel:hover {
+            background: #218838;
+            transform: scale(1.02);
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .signature-card {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: transparent;
+            color: #dc3545;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 2px solid #dc3545;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 0.64rem;
+            font-weight: 600;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .signature-card:hover {
+            transform: scale(1.05);
+            background: #dc3545;
+            color: white;
+        }
+        .signature-card .name {
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+        .signature-card .title {
+            font-size: 0.6rem;
+            opacity: 0.8;
+        }
+        @media print {
+            .signature-card { display: none; }
+        }
+        .select-all-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .select-all-buttons button {
+            padding: 4px 15px;
+            border-radius: 20px;
+            border: 1px solid #6c757d;
+            background: white;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+        .select-all-buttons button:hover {
+            background: #6c757d;
+            color: white;
+        }
+        .report-date {
+            font-size: 0.95rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        /* تنسيق مربعات الاختيار الكبيرة */
+        .site-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-left: 8px;
+            cursor: pointer;
+        }
+        .site-checkbox-label {
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            margin-left: 15px;
+        }
+        #sitesContainer {
+            max-height: 150px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 5px;
+            background: #f9f9f9;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px 15px;
+        }
+        #sitesContainer .form-check {
+            margin-left: 15px;
+        }
+        #sitesContainer .form-check-input {
+            width: 20px;
+            height: 20px;
+            margin-top: 0;
+            cursor: pointer;
+        }
+        #sitesContainer .form-check-label {
+            font-size: 14px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<!-- توقيع المطور (في الشاشة) -->
+<a href="https://yasser-q8.github.io/myprofile/#" class="signature-card" target="_blank" rel="noopener noreferrer">
+    <div class="name">Yasser Elkhateeb</div>
+    <div class="title">مطور البرنامج 67011143</div>
+</a>
+
+<div class="container-fluid">
+
+    <!-- رأس الشركة -->
+    <div class="company-header">
+        <div>
+            <h1>شركة نايف للأغذية</h1>
+            <div class="subtitle">تقرير توالف المطاعم التحليلي</div>
+            <div class="report-date" id="reportDateRange">الفترة: -</div>
+        </div>
+        <img src="https://i.postimg.cc/NM2zJWZD/NAIF-LOGO.jpg" alt="شعار الشركة" class="company-logo">
+    </div>
+
+    <!-- قسم التحكم -->
+    <div class="controls-section" data-html2canvas-ignore>
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="upload-btn" for="excelFileInput">
+                    📂 رفع ملف الإكسل (XLSX, XLS)
+                    <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv">
+                </label>
+            </div>
+        </div>
+
+        <div class="row align-items-end g-2">
+            <div class="col-md-3">
+                <label class="form-label fw-bold">مدير المنطقة:</label>
+                <select id="areaManagerFilter" class="form-select">
+                    <option value="الكل">الكل</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold">مدير التشغيل:</label>
+                <select id="opManagerFilter" class="form-select">
+                    <option value="الكل">الكل</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold">الإجراءات:</label>
+                <div class="action-buttons">
+                    <button id="exportPdfBtn" class="btn-pdf">📄 تصدير PDF</button>
+                    <button id="exportExcelBtn" class="btn-excel">📊 تصدير Excel</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-12">
+                <label class="fw-bold">اختيار المطاعم:</label>
+                <div class="select-all-buttons">
+                    <button id="selectAllRestaurants" class="btn btn-sm btn-outline-success">تحديد الكل</button>
+                    <button id="deselectAllRestaurants" class="btn btn-sm btn-outline-danger">إلغاء الكل</button>
+                </div>
+                <div id="sitesContainer">
+                    <!-- سيتم ملؤها ديناميكياً -->
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-2">
+            <div class="col-12 search-box">
+                <input type="text" id="searchItemInput" placeholder="🔍 بحث ديناميكي عن صنف..." class="form-control">
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-12">
+                <small class="text-muted">🔍 <strong>التمييز الأحمر</strong> يظهر للقيم الشاذة (أكبر من المتوسط + 1.5×انحراف معياري أو أقل من المتوسط - 1.5×انحراف معياري) لكل صنف ضمن المطاعم المختارة.</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- محتوى التقرير -->
+    <div id="pdf-content">
+        <div id="summaryCard" class="summary-card" style="display: none;">
+            <h5 class="fw-bold text-danger">⚠️ تحليل الأصناف الأكثر إتلافاً (حسب التصفية الحالية):</h5>
+            <ul id="topWastageList" class="mb-0 mt-2"></ul>
+        </div>
+        <div class="table-container">
+            <table class="table table-bordered table-hover" id="reportTable">
+                <thead>
+                    <tr>
+                        <th data-sort="arabicSite">المطعم</th>
+                        <th data-sort="areaManager">مدير المنطقة</th>
+                        <th data-sort="opManager">مدير التشغيل</th>
+                        <th data-sort="itemName">الصنف التالف</th>
+                        <th data-sort="wastageDate">تاريخ التوالف</th>
+                        <th data-sort="usageQty">كمية التوالف</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr><td colspan="6" class="text-center text-muted">يرجى رفع ملف الاكسل لعرض البيانات...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ======================== البيانات الثابتة ========================
+    const sitesMap = [
+        {arabic: "الافينيوز", area: "طارق", op: "طارق بيومي", site: "Avenues"},
+        {arabic: "الجابرية بنت الديك", area: "مختار", op: "هاني عبدالله", site: "Jabriya 2 - Jabriya BD"},
+        {arabic: "الجابرية تكا و فرايد", area: "مختار", op: "هاني عبدالله", site: "Jabriya 1 - Jabriya Tikka"},
+        {arabic: "الجهراء الزويخ", area: "طارق", op: "طارق بيومي", site: "Jahra1-Duwaik"},
+        {arabic: "الجهراء الصناعية", area: "حجازي", op: "طارق بيومي", site: "Jahra 2 - Jahra Ind"},
+        {arabic: "الجهراء ليالي الشرق", area: "حجازي", op: "طارق بيومي", site: "Jahra Layaly Elsharq"},
+        {arabic: "الجهراء مجمع مكة", area: "طارق", op: "طارق بيومي", site: "Jahra Makkah"},
+        {arabic: "الخيران أوتليت مول", area: "وليد", op: "هاني عبدالله", site: "Khairan Outlet Mall"},
+        {arabic: "الخيران أويا مول", area: "وليد", op: "هاني عبدالله", site: "Khairan Oia"},
+        {arabic: "الخيول", area: "ثروت", op: "هاني عبدالله", site: "Khioul"},
+        {arabic: "الدسمة وبنيد القار", area: "وليد", op: "هاني عبدالله", site: "Dasma"},
+        {arabic: "الرحاب", area: "عماد", op: "طارق بيومي", site: "Rehab"},
+        {arabic: "الرقة", area: "ثروت", op: "هاني عبدالله", site: "Riqqa"},
+        {arabic: "الرقعي", area: "عماد", op: "طارق بيومي", site: "Reggai"},
+        {arabic: "الري", area: "مختار", op: "هاني عبدالله", site: "Al Rai"},
+        {arabic: "السندباد", area: "مختار", op: "هاني عبدالله", site: "Salmiya 2 - Sindhibad"},
+        {arabic: "السيد ياسين", area: "مختار", op: "هاني عبدالله", site: "Salmiya 4 - Sayed Yasin"},
+        {arabic: "الشرق", area: "وليد", op: "هاني عبدالله", site: "Sharq"},
+        {arabic: "الشهداء", area: "انور", op: "طارق بيومي", site: "Shuhada"},
+        {arabic: "الشويخ واره", area: "حجازي", op: "طارق بيومي", site: "Shuwaikh"},
+        {arabic: "الصليبية الصناعية", area: "طارق", op: "طارق بيومي", site: "Suleibiya"},
+        {arabic: "الضباعية", area: "وليد", op: "هاني عبدالله", site: "Dabaya"},
+        {arabic: "العارضية الجديد", area: "عماد", op: "طارق بيومي", site: "New Ardiya"},
+        {arabic: "الفحاحيل", area: "وليد", op: "هاني عبدالله", site: "Fahaheel"},
+        {arabic: "الفروانية", area: "عماد", op: "طارق بيومي", site: "Farwaniya"},
+        {arabic: "الفروانية فرع 2", area: "عماد", op: "طارق بيومي", site: "New Farwaniya"},
+        {arabic: "الفنطاس", area: "وليد", op: "هاني عبدالله", site: "Fintas"},
+        {arabic: "الفيحاء", area: "حجازي", op: "طارق بيومي", site: "Faiha"},
+        {arabic: "القادسية", area: "حجازي", op: "طارق بيومي", site: "Qadsiya"},
+        {arabic: "المطار", area: "حجازي", op: "طارق بيومي", site: "Airport"},
+        {arabic: "المنقف", area: "وليد", op: "هاني عبدالله", site: "Mangaf"},
+        {arabic: "النافورة", area: "مختار", op: "هاني عبدالله", site: "Salmiya 1 - Nafura"},
+        {arabic: "الوفرة", area: "ثروت", op: "هاني عبدالله", site: "Wafra"},
+        {arabic: "أبو حليفة", area: "ثروت", op: "هاني عبدالله", site: "Abu Halifa"},
+        {arabic: "أسواق القرين", area: "انور", op: "طارق بيومي", site: "Souq Qurain"},
+        {arabic: "جمعية الزهراء", area: "انور", op: "طارق بيومي", site: "Zahra"},
+        {arabic: "جمعية الصليبية", area: "طارق", op: "طارق بيومي", site: "Sulaibiya CO-OP"},
+        {arabic: "جمعية العدان والقصور", area: "انور", op: "طارق بيومي", site: "Qurain"},
+        {arabic: "جمعية القيروان", area: "طارق", op: "طارق بيومي", site: "Qairawan"},
+        {arabic: "جمعية أبوفطيرة", area: "وليد", op: "هاني عبدالله", site: "Abu Fatira Co-Op"},
+        {arabic: "جمعية صباح الاحمد", area: "ثروت", op: "هاني عبدالله", site: "Sabah al Ahmed"},
+        {arabic: "جمعية مدينة جابر الأحمد", area: "عماد", op: "طارق بيومي", site: "Jaber Al-Ahmed"},
+        {arabic: "حولي بارك", area: "حجازي", op: "طارق بيومي", site: "Hawally Park"},
+        {arabic: "خيطان العصيمي", area: "انور", op: "طارق بيومي", site: "Khaitan New"},
+        {arabic: "سعد العبدالله", area: "مختار", op: "هاني عبدالله", site: "Saad Al Abdullah"},
+        {arabic: "سلوى", area: "ثروت", op: "هاني عبدالله", site: "Salwa"},
+        {arabic: "سوق الجليب", area: "طارق", op: "طارق بيومي", site: "Jleeb Al-Shiyoukh"},
+        {arabic: "شارع البحرين", area: "مختار", op: "هاني عبدالله", site: "Salmiya 3 - Bahrain Street"},
+        {arabic: "شرق الاحمدي", area: "ثروت", op: "هاني عبدالله", site: "Ahmadi Ind"},
+        {arabic: "صباح السالم", area: "ثروت", op: "هاني عبدالله", site: "Sabah Salem"},
+        {arabic: "صباح السالم (العرين)", area: "ثروت", op: "هاني عبدالله", site: "Sabah-Salem Alareen"},
+        {arabic: "غرب أبو فطيرة", area: "انور", op: "طارق بيومي", site: "West Abu Fatira"},
+        {arabic: "كبد", area: "طارق", op: "طارق بيومي", site: "Kabed"},
+        {arabic: "مارينا مول", area: "مختار", op: "هاني عبدالله", site: "Marina Mall"},
+        {arabic: "مجمع الكوت", area: "وليد", op: "هاني عبدالله", site: "AlKout"},
+        {arabic: "مشرف", area: "مختار", op: "هاني عبدالله", site: "Mishref"},
+        {arabic: "مول 360", area: "انور", op: "طارق بيومي", site: "360 Mall"},
+        {arabic: "نادي الصليبخات", area: "عماد", op: "طارق بيومي", site: "Sulebhikat"},
+        {arabic: "هدية", area: "ثروت", op: "هاني عبدالله", site: "Hadiya"}
+    ];
+
+    // ======================== المتغيرات العامة ========================
+    let allWastageData = [];
+    let currentSortColumn = 'arabicSite';
+    let currentSortDirection = 'asc';
+    let selectedSites = new Set();
+
+    // ======================== دوال مساعدة ========================
+    function calcMeanStd(values) {
+        if (values.length === 0) return { mean: 0, std: 0 };
+        const mean = values.reduce((a, b) => a + b, 0) / values.length;
+        const variance = values.reduce((a, b) => a + (b - mean) ** 2, 0) / values.length;
+        const std = Math.sqrt(variance);
+        return { mean, std };
+    }
+
+    function extractDate(ref) {
+        if (!ref) return "-";
+        const match = ref.match(/(\d{2}-\d{2}-\d{4})/);
+        return match ? match[1] : "-";
+    }
+
+    // ======================== قراءة الملف ========================
+    document.getElementById('excelFileInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, {type: 'array'});
+            const firstSheet = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[firstSheet];
+            const jsonData = XLSX.utils.sheet_to_json(worksheet, {header: 1});
+            processExcelData(jsonData);
+        };
+        reader.readAsArrayBuffer(file);
+    });
+
+    function processExcelData(rows) {
+        allWastageData = [];
+        let headerRow = -1;
+        let siteIdx = -1, rmIdx = -1, usageQtyIdx = -1, refIdx = -1, usageUomIdx = -1;
+
+        for (let i = 0; i < rows.length; i++) {
+            const row = rows[i] || [];
+            if (row.includes("Site Name") && row.includes("RMName")) {
+                headerRow = i;
+                siteIdx = row.indexOf("Site Name");
+                rmIdx = row.indexOf("RMName");
+                usageQtyIdx = row.indexOf("Usage Qty");
+                refIdx = row.indexOf("Wastage Reference");
+                usageUomIdx = row.indexOf("Usage UOM Name");
+                break;
+            }
+        }
+        if (headerRow === -1) {
+            alert("لم يتم العثور على الأعمدة المطلوبة. تأكد من صحة ملف الإكسل.");
+            return;
+        }
+
+        let currentSite = "";
+        let currentRef = "";
+        let allDates = [];
+
+        for (let i = headerRow + 1; i < rows.length; i++) {
+            const row = rows[i] || [];
+            const siteVal = row[siteIdx] ? row[siteIdx].toString().trim() : "";
+            if (siteVal) currentSite = siteVal;
+
+            const rmName = row[rmIdx] ? row[rmIdx].toString().trim() : "";
+            if (!rmName) continue;
+
+            const refVal = row[refIdx] ? row[refIdx].toString().trim() : "";
+            if (refVal) currentRef = refVal;
+
+            const siteInfo = sitesMap.find(s => s.site.toLowerCase() === currentSite.toLowerCase());
+            const usageQty = parseFloat(row[usageQtyIdx]) || 0;
+            const datePart = extractDate(currentRef);
+            if (datePart !== "-") allDates.push(datePart);
+
+            allWastageData.push({
+                arabicSite: siteInfo ? siteInfo.arabic : "غير محدد",
+                areaManager: siteInfo ? siteInfo.area : "غير محدد",
+                opManager: siteInfo ? siteInfo.op : "غير محدد",
+                itemName: rmName,
+                wastageDate: datePart,
+                usageUom: row[usageUomIdx] || "-",
+                usageQty: usageQty,
+                usageQtyDisplay: row[usageQtyIdx] || "-",
+                siteName: currentSite
+            });
+        }
+
+        if (allDates.length > 0) {
+            const sortedDates = allDates.sort();
+            document.getElementById('reportDateRange').innerText = `الفترة: ${sortedDates[0]} إلى ${sortedDates[sortedDates.length-1]}`;
+        }
+
+        // تحديث قائمة المطاعم بناءً على البيانات
+        updateSitesList();
+        currentSortColumn = 'arabicSite';
+        currentSortDirection = 'asc';
+        renderTable();
+    }
+
+    // ======================== قائمة المطاعم ========================
+    function updateSitesList() {
+        const areaFilter = document.getElementById('areaManagerFilter').value;
+        const opFilter = document.getElementById('opManagerFilter').value;
+        let filteredSites = sitesMap;
+        if (areaFilter !== 'الكل') {
+            filteredSites = filteredSites.filter(s => s.area === areaFilter);
+        }
+        if (opFilter !== 'الكل') {
+            filteredSites = filteredSites.filter(s => s.op === opFilter);
+        }
+        // ترتيب المطاعم حسب الاسم العربي
+        filteredSites.sort((a, b) => a.arabic.localeCompare(b.arabic));
+
+        const container = document.getElementById('sitesContainer');
+        container.innerHTML = '';
+        selectedSites = new Set(filteredSites.map(s => s.site));
+
+        filteredSites.forEach(site => {
+            const div = document.createElement('div');
+            div.className = 'form-check form-check-inline';
+            const input = document.createElement('input');
+            input.className = 'form-check-input site-checkbox';
+            input.type = 'checkbox';
+            input.id = `site_${site.site}`;
+            input.value = site.site;
+            input.checked = true;
+            input.style.width = '20px';
+            input.style.height = '20px';
+            input.style.cursor = 'pointer';
+            const label = document.createElement('label');
+            label.className = 'form-check-label';
+            label.htmlFor = `site_${site.site}`;
+            label.textContent = site.arabic;
+            label.style.cursor = 'pointer';
+            div.appendChild(input);
+            div.appendChild(label);
+            container.appendChild(div);
+
+            input.addEventListener('change', function() {
+                if (this.checked) {
+                    selectedSites.add(this.value);
+                } else {
+                    selectedSites.delete(this.value);
+                }
+                renderTable();
+            });
+        });
+
+        // أزرار تحديد الكل وإلغاء الكل
+        document.getElementById('selectAllRestaurants').onclick = function() {
+            document.querySelectorAll('#sitesContainer .site-checkbox').forEach(cb => {
+                cb.checked = true;
+                selectedSites.add(cb.value);
+            });
+            renderTable();
+        };
+        document.getElementById('deselectAllRestaurants').onclick = function() {
+            document.querySelectorAll('#sitesContainer .site-checkbox').forEach(cb => {
+                cb.checked = false;
+                selectedSites.delete(cb.value);
+            });
+            renderTable();
+        };
+
+        renderTable();
+    }
+
+    // ======================== التصفية والبحث ========================
+    function getFilteredData() {
+        const areaFilter = document.getElementById('areaManagerFilter').value;
+        const opFilter = document.getElementById('opManagerFilter').value;
+        const searchTerm = document.getElementById('searchItemInput').value.toLowerCase().trim();
+
+        return allWastageData.filter(item => {
+            const matchArea = (areaFilter === 'الكل' || item.areaManager === areaFilter);
+            const matchOp = (opFilter === 'الكل' || item.opManager === opFilter);
+            const matchSite = selectedSites.has(item.siteName);
+            const matchSearch = item.itemName.toLowerCase().includes(searchTerm);
+            return matchArea && matchOp && matchSite && matchSearch;
+        });
+    }
+
+    // ======================== عرض الجدول ========================
+    function renderTable() {
+        const tbody = document.getElementById('tableBody');
+        const summaryCard = document.getElementById('summaryCard');
+        const topList = document.getElementById('topWastageList');
+        tbody.innerHTML = '';
+        topList.innerHTML = '';
+
+        let data = getFilteredData();
+        if (data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted">لا توجد بيانات مطابقة للبحث</td></tr>`;
+            summaryCard.style.display = 'none';
+            return;
+        }
+
+        data.sort((a, b) => {
+            let valA = a[currentSortColumn];
+            let valB = b[currentSortColumn];
+            if (typeof valA === 'string') valA = valA.toLowerCase();
+            if (typeof valB === 'string') valB = valB.toLowerCase();
+            if (valA < valB) return currentSortDirection === 'asc' ? -1 : 1;
+            if (valA > valB) return currentSortDirection === 'asc' ? 1 : -1;
+            return 0;
+        });
+
+        // إحصائيات لكل صنف
+        const itemStats = {};
+        data.forEach(row => {
+            const key = row.itemName;
+            if (!itemStats[key]) itemStats[key] = { values: [] };
+            itemStats[key].values.push(row.usageQty);
+        });
+        for (let key in itemStats) {
+            const stats = calcMeanStd(itemStats[key].values);
+            itemStats[key].mean = stats.mean;
+            itemStats[key].std = stats.std;
+            const factor = 1.5;
+            itemStats[key].lowerBound = stats.mean - factor * stats.std;
+            itemStats[key].upperBound = stats.mean + factor * stats.std;
+        }
+
+        data.forEach(row => {
+            const tr = document.createElement('tr');
+            const stats = itemStats[row.itemName];
+            let isOutlier = false;
+            if (stats && stats.values.length > 1) {
+                const val = row.usageQty;
+                if (val > stats.upperBound || val < stats.lowerBound) isOutlier = true;
+            }
+            if (isOutlier) {
+                tr.classList.add('high-wastage');
+            }
+            tr.innerHTML = `
+                <td>${row.arabicSite}</td>
+                <td>${row.areaManager}</td>
+                <td>${row.opManager}</td>
+                <td>${row.itemName}</td>
+                <td>${row.wastageDate}</td>
+                <td>${row.usageQtyDisplay} <small style="color:inherit;">${row.usageUom}</small></td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        // ملخص أعلى 5 متوسطات
+        let itemAverages = Object.keys(itemStats).map(key => ({
+            name: key,
+            mean: itemStats[key].mean,
+            uom: data.find(d => d.itemName === key)?.usageUom || ''
+        }));
+        itemAverages.sort((a, b) => b.mean - a.mean);
+        const top5 = itemAverages.slice(0, 5);
+        if (top5.length > 0 && top5[0].mean > 0) {
+            summaryCard.style.display = 'block';
+            top5.forEach(item => {
+                let li = document.createElement('li');
+                li.innerHTML = `<strong>${item.name}</strong>: متوسط التالف <span class="text-danger fw-bold">${item.mean.toFixed(2)} ${item.uom}</span>`;
+                topList.appendChild(li);
+            });
+        } else {
+            summaryCard.style.display = 'none';
+        }
+
+        document.querySelectorAll('#reportTable th[data-sort]').forEach(th => {
+            const key = th.getAttribute('data-sort');
+            th.classList.remove('sort-asc', 'sort-desc');
+            if (key === currentSortColumn) {
+                th.classList.add(currentSortDirection === 'asc' ? 'sort-asc' : 'sort-desc');
+            }
+        });
+    }
+
+    // ======================== أحداث الفلاتر والبحث ========================
+    document.getElementById('areaManagerFilter').addEventListener('change', function() {
+        currentSortColumn = 'arabicSite';
+        currentSortDirection = 'asc';
+        updateSitesList();
+    });
+    document.getElementById('opManagerFilter').addEventListener('change', function() {
+        currentSortColumn = 'arabicSite';
+        currentSortDirection = 'asc';
+        updateSitesList();
+    });
+    document.getElementById('searchItemInput').addEventListener('input', renderTable);
+
+    document.querySelectorAll('#reportTable th[data-sort]').forEach(th => {
+        th.addEventListener('click', function() {
+            const key = this.getAttribute('data-sort');
+            if (currentSortColumn === key) {
+                currentSortDirection = currentSortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSortColumn = key;
+                currentSortDirection = 'asc';
+            }
+            renderTable();
+        });
+    });
+
+    // ======================== تصدير Excel ========================
+    function exportToExcel() {
+        const data = getFilteredData();
+        if (data.length === 0) {
+            alert("لا توجد بيانات للتصدير!");
+            return;
+        }
+        const excelData = data.map(row => ({
+            'المطعم': row.arabicSite,
+            'مدير المنطقة': row.areaManager,
+            'مدير التشغيل': row.opManager,
+            'الصنف التالف': row.itemName,
+            'تاريخ التوالف': row.wastageDate,
+            'كمية التوالف': `${row.usageQtyDisplay} ${row.usageUom}`
+        }));
+        const ws = XLSX.utils.json_to_sheet(excelData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "التوالف");
+        XLSX.writeFile(wb, `تقرير_التوالف_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+
+    document.getElementById('exportExcelBtn').addEventListener('click', exportToExcel);
+
+    // ======================== تصدير PDF ========================
+    async function exportToPDF() {
+        const container = document.createElement('div');
+        container.style.position = 'fixed';
+        container.style.top = '0';
+        container.style.left = '-9999px';
+        container.style.width = '794px';
+        container.style.background = '#ffffff';
+        container.style.direction = 'rtl';
+        container.style.fontFamily = 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif';
+        document.body.appendChild(container);
+
+        let currentPage;
+        const safeHeight = 1050; // لم نقم بتغيير عدد الصفوف
+
+        function createPage() {
+            const p = document.createElement('div');
+            p.style.width = '794px';
+            p.style.padding = '30px';
+            p.style.background = '#ffffff';
+            p.style.boxSizing = 'border-box';
+            p.style.direction = 'rtl';
+            p.style.position = 'relative';
+            container.appendChild(p);
+            return p;
+        }
+
+        currentPage = createPage();
+
+        // الهيدر
+        const headerHtml = `
+            <div style="display:flex; justify-content:space-between; border-bottom:3px solid #b02a37; padding-bottom:10px; margin-bottom:20px;">
+                <div>
+                    <h2 style="color:#b02a37; margin:0; font-size:20px;">شركة نايف للأغذية</h2>
+                    <h4 style="color:#333; margin:5px 0; font-size:16px;">تقرير توالف المطاعم التحليلي</h4>
+                    <div style="font-size:11px; color:#6c757d;">${document.getElementById('reportDateRange').innerText}</div>
+                </div>
+                <img src="https://i.postimg.cc/NM2zJWZD/NAIF-LOGO.jpg" style="height:45px; width:auto;">
+            </div>
+        `;
+        currentPage.innerHTML = headerHtml;
+
+        // الملخص
+        const summaryCard = document.getElementById('summaryCard');
+        if (summaryCard.style.display !== 'none') {
+            const summaryClone = summaryCard.cloneNode(true);
+            summaryClone.style.display = 'block';
+            summaryClone.style.fontSize = '12px';
+            currentPage.appendChild(summaryClone);
+        }
+
+        // الجدول
+        const tableWrap = document.createElement('div');
+        tableWrap.style.overflowX = 'auto';
+        const tableHtml = `
+            <table style="width:100%; border-collapse:collapse; font-size:10px; text-align:right; border:1px solid #dee2e6;">
+                <thead>
+                    <tr style="background:#212529; color:white;">
+                        <th style="border:1px solid #495057; padding:4px 6px;">المطعم</th>
+                        <th style="border:1px solid #495057; padding:4px 6px;">مدير المنطقة</th>
+                        <th style="border:1px solid #495057; padding:4px 6px;">مدير التشغيل</th>
+                        <th style="border:1px solid #495057; padding:4px 6px;">الصنف التالف</th>
+                        <th style="border:1px solid #495057; padding:4px 6px;">تاريخ التوالف</th>
+                        <th style="border:1px solid #495057; padding:4px 6px;">كمية التوالف</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        `;
+        tableWrap.innerHTML = tableHtml;
+        currentPage.appendChild(tableWrap);
+        let tbody = tableWrap.querySelector('tbody');
+
+        const data = getFilteredData();
+        if (data.length === 0) {
+            alert("لا توجد بيانات للتصدير!");
+            document.body.removeChild(container);
+            return;
+        }
+
+        // إحصائيات للشواذ (نفس المنطق)
+        const itemStats = {};
+        data.forEach(row => {
+            const key = row.itemName;
+            if (!itemStats[key]) itemStats[key] = { values: [] };
+            itemStats[key].values.push(row.usageQty);
+        });
+        for (let key in itemStats) {
+            const stats = calcMeanStd(itemStats[key].values);
+            itemStats[key].mean = stats.mean;
+            itemStats[key].std = stats.std;
+            const factor = 1.5;
+            itemStats[key].lowerBound = stats.mean - factor * stats.std;
+            itemStats[key].upperBound = stats.mean + factor * stats.std;
+        }
+
+        // توقيع PDF (أصغر بنسبة 20% من 8pt = 6.4pt، وبعد 1سم من الجدول)
+        const footerStyle = `
+            position:absolute; 
+            bottom:15px; 
+            left:0; 
+            right:0; 
+            text-align:center; 
+            font-size:6.4pt; 
+            color:#dc3545; 
+            border-top:1px solid #eee; 
+            padding-top:8px;
+            margin-top:10px; /* مسافة 1سم تقريباً */
+        `;
+
+        data.forEach(row => {
+            const stats = itemStats[row.itemName];
+            let isOutlier = false;
+            if (stats && stats.values.length > 1) {
+                const val = row.usageQty;
+                if (val > stats.upperBound || val < stats.lowerBound) isOutlier = true;
+            }
+            const tr = document.createElement('tr');
+            if (isOutlier) {
+                tr.style.backgroundColor = '#dc3545';
+                tr.style.color = '#ffffff';
+            }
+            tr.innerHTML = `
+                <td style="border:1px solid #dee2e6; padding:3px 5px;">${row.arabicSite}</td>
+                <td style="border:1px solid #dee2e6; padding:3px 5px;">${row.areaManager}</td>
+                <td style="border:1px solid #dee2e6; padding:3px 5px;">${row.opManager}</td>
+                <td style="border:1px solid #dee2e6; padding:3px 5px;">${row.itemName}</td>
+                <td style="border:1px solid #dee2e6; padding:3px 5px;">${row.wastageDate}</td>
+                <td style="border:1px solid #dee2e6; padding:3px 5px;">${row.usageQtyDisplay} ${row.usageUom}</td>
+            `;
+            tbody.appendChild(tr);
+
+            if (currentPage.offsetHeight > safeHeight) {
+                // إضافة التوقيع للصفحة الحالية
+                const footer = document.createElement('div');
+                footer.style.cssText = footerStyle;
+                footer.innerText = 'مطور البرنامج Yasser Elkhateeb 67011143';
+                currentPage.appendChild(footer);
+
+                tbody.removeChild(tr);
+                currentPage = createPage();
+                currentPage.innerHTML = headerHtml;
+                if (summaryCard.style.display !== 'none') {
+                    const summaryClone = summaryCard.cloneNode(true);
+                    summaryClone.style.display = 'block';
+                    summaryClone.style.fontSize = '12px';
+                    currentPage.appendChild(summaryClone);
+                }
+                const newTableWrap = document.createElement('div');
+                newTableWrap.style.overflowX = 'auto';
+                newTableWrap.innerHTML = tableHtml;
+                currentPage.appendChild(newTableWrap);
+                tbody = newTableWrap.querySelector('tbody');
+                tbody.appendChild(tr);
+            }
+        });
+
+        // إضافة التوقيع للصفحة الأخيرة
+        const lastFooter = document.createElement('div');
+        lastFooter.style.cssText = footerStyle;
+        lastFooter.innerText = 'مطور البرنامج Yasser Elkhateeb 67011143';
+        currentPage.appendChild(lastFooter);
+
+        // تحويل إلى PDF مع تحسين الجودة بنسبة 15%
+        try {
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF('p', 'pt', 'a4');
+            const imgWidth = pdf.internal.pageSize.getWidth();
+            const pages = Array.from(container.children);
+            for (let i = 0; i < pages.length; i++) {
+                // زيادة الـ scale من 2 إلى 2.3 (زيادة 15%) مع الحفاظ على جودة الصورة
+                const canvas = await html2canvas(pages[i], { scale: 2.3, useCORS: true, backgroundColor: '#ffffff' });
+                const imgData = canvas.toDataURL('image/jpeg', 0.95); // جودة أعلى
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                if (i > 0) pdf.addPage();
+                pdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight);
+            }
+            const area = document.getElementById('areaManagerFilter').value;
+            const op = document.getElementById('opManagerFilter').value;
+            pdf.save(`تقرير_التوالف_${area}_${op}.pdf`);
+        } catch (error) {
+            console.error(error);
+            alert('حدث خطأ أثناء تصدير PDF');
+        } finally {
+            document.body.removeChild(container);
+        }
+    }
+
+    document.getElementById('exportPdfBtn').addEventListener('click', exportToPDF);
+
+    // ======================== تعبئة المدراء ========================
+    function populateFilters() {
+        const areaManagers = [...new Set(sitesMap.map(s => s.area))].filter(a => a);
+        const opManagers = [...new Set(sitesMap.map(s => s.op))].filter(o => o);
+        const areaSelect = document.getElementById('areaManagerFilter');
+        const opSelect = document.getElementById('opManagerFilter');
+        areaManagers.forEach(m => areaSelect.add(new Option(m, m)));
+        opManagers.forEach(m => opSelect.add(new Option(m, m)));
+    }
+    populateFilters();
+
+    // تهيئة قائمة المطاعم
+    updateSitesList();
+</script>
+</body>
+</html>
