@@ -153,7 +153,6 @@
             padding: 8px 10px;
             white-space: nowrap;
         }
-        /* تنسيق الصف الشاذ - خلفية حمراء ونص أبيض (مأخوذ من الكود الذي يعمل) */
         .high-wastage {
             background-color: #dc3545 !important;
             color: #ffffff !important;
@@ -270,7 +269,6 @@
             color: #6c757d;
             margin-top: 5px;
         }
-        /* تنسيق مربعات الاختيار الكبيرة */
         .site-checkbox {
             width: 20px;
             height: 20px;
@@ -414,67 +412,67 @@
 </div>
 
 <script>
-    // ======================== البيانات الثابتة ========================
+    // ======================== البيانات الثابتة (محدثة حسب الملف المرفق) ========================
     const sitesMap = [
-        {arabic: "الافينيوز", area: "طارق", op: "طارق بيومي", site: "Avenues"},
-        {arabic: "الجابرية بنت الديك", area: "مختار", op: "هاني عبدالله", site: "Jabriya 2 - Jabriya BD"},
-        {arabic: "الجابرية تكا و فرايد", area: "مختار", op: "هاني عبدالله", site: "Jabriya 1 - Jabriya Tikka"},
-        {arabic: "الجهراء الزويخ", area: "طارق", op: "طارق بيومي", site: "Jahra1-Duwaik"},
-        {arabic: "الجهراء الصناعية", area: "حجازي", op: "طارق بيومي", site: "Jahra 2 - Jahra Ind"},
-        {arabic: "الجهراء ليالي الشرق", area: "حجازي", op: "طارق بيومي", site: "Jahra Layaly Elsharq"},
-        {arabic: "الجهراء مجمع مكة", area: "طارق", op: "طارق بيومي", site: "Jahra Makkah"},
-        {arabic: "الخيران أوتليت مول", area: "وليد", op: "هاني عبدالله", site: "Khairan Outlet Mall"},
-        {arabic: "الخيران أويا مول", area: "وليد", op: "هاني عبدالله", site: "Khairan Oia"},
-        {arabic: "الخيول", area: "ثروت", op: "هاني عبدالله", site: "Khioul"},
-        {arabic: "الدسمة وبنيد القار", area: "وليد", op: "هاني عبدالله", site: "Dasma"},
-        {arabic: "الرحاب", area: "عماد", op: "طارق بيومي", site: "Rehab"},
-        {arabic: "الرقة", area: "ثروت", op: "هاني عبدالله", site: "Riqqa"},
-        {arabic: "الرقعي", area: "عماد", op: "طارق بيومي", site: "Reggai"},
-        {arabic: "الري", area: "مختار", op: "هاني عبدالله", site: "Al Rai"},
-        {arabic: "السندباد", area: "مختار", op: "هاني عبدالله", site: "Salmiya 2 - Sindhibad"},
-        {arabic: "السيد ياسين", area: "مختار", op: "هاني عبدالله", site: "Salmiya 4 - Sayed Yasin"},
-        {arabic: "الشرق", area: "وليد", op: "هاني عبدالله", site: "Sharq"},
-        {arabic: "الشهداء", area: "انور", op: "طارق بيومي", site: "Shuhada"},
-        {arabic: "الشويخ واره", area: "حجازي", op: "طارق بيومي", site: "Shuwaikh"},
-        {arabic: "الصليبية الصناعية", area: "طارق", op: "طارق بيومي", site: "Suleibiya"},
-        {arabic: "الضباعية", area: "وليد", op: "هاني عبدالله", site: "Dabaya"},
-        {arabic: "العارضية الجديد", area: "عماد", op: "طارق بيومي", site: "New Ardiya"},
-        {arabic: "الفحاحيل", area: "وليد", op: "هاني عبدالله", site: "Fahaheel"},
-        {arabic: "الفروانية", area: "عماد", op: "طارق بيومي", site: "Farwaniya"},
-        {arabic: "الفروانية فرع 2", area: "عماد", op: "طارق بيومي", site: "New Farwaniya"},
-        {arabic: "الفنطاس", area: "وليد", op: "هاني عبدالله", site: "Fintas"},
-        {arabic: "الفيحاء", area: "حجازي", op: "طارق بيومي", site: "Faiha"},
-        {arabic: "القادسية", area: "حجازي", op: "طارق بيومي", site: "Qadsiya"},
-        {arabic: "المطار", area: "حجازي", op: "طارق بيومي", site: "Airport"},
-        {arabic: "المنقف", area: "وليد", op: "هاني عبدالله", site: "Mangaf"},
-        {arabic: "النافورة", area: "مختار", op: "هاني عبدالله", site: "Salmiya 1 - Nafura"},
-        {arabic: "الوفرة", area: "ثروت", op: "هاني عبدالله", site: "Wafra"},
-        {arabic: "أبو حليفة", area: "ثروت", op: "هاني عبدالله", site: "Abu Halifa"},
-        {arabic: "أسواق القرين", area: "انور", op: "طارق بيومي", site: "Souq Qurain"},
-        {arabic: "جمعية الزهراء", area: "انور", op: "طارق بيومي", site: "Zahra"},
-        {arabic: "جمعية الصليبية", area: "طارق", op: "طارق بيومي", site: "Sulaibiya CO-OP"},
-        {arabic: "جمعية العدان والقصور", area: "انور", op: "طارق بيومي", site: "Qurain"},
-        {arabic: "جمعية القيروان", area: "طارق", op: "طارق بيومي", site: "Qairawan"},
-        {arabic: "جمعية أبوفطيرة", area: "وليد", op: "هاني عبدالله", site: "Abu Fatira Co-Op"},
-        {arabic: "جمعية صباح الاحمد", area: "ثروت", op: "هاني عبدالله", site: "Sabah al Ahmed"},
-        {arabic: "جمعية مدينة جابر الأحمد", area: "عماد", op: "طارق بيومي", site: "Jaber Al-Ahmed"},
-        {arabic: "حولي بارك", area: "حجازي", op: "طارق بيومي", site: "Hawally Park"},
-        {arabic: "خيطان العصيمي", area: "انور", op: "طارق بيومي", site: "Khaitan New"},
-        {arabic: "سعد العبدالله", area: "مختار", op: "هاني عبدالله", site: "Saad Al Abdullah"},
-        {arabic: "سلوى", area: "ثروت", op: "هاني عبدالله", site: "Salwa"},
-        {arabic: "سوق الجليب", area: "طارق", op: "طارق بيومي", site: "Jleeb Al-Shiyoukh"},
-        {arabic: "شارع البحرين", area: "مختار", op: "هاني عبدالله", site: "Salmiya 3 - Bahrain Street"},
-        {arabic: "شرق الاحمدي", area: "ثروت", op: "هاني عبدالله", site: "Ahmadi Ind"},
-        {arabic: "صباح السالم", area: "ثروت", op: "هاني عبدالله", site: "Sabah Salem"},
-        {arabic: "صباح السالم (العرين)", area: "ثروت", op: "هاني عبدالله", site: "Sabah-Salem Alareen"},
-        {arabic: "غرب أبو فطيرة", area: "انور", op: "طارق بيومي", site: "West Abu Fatira"},
-        {arabic: "كبد", area: "طارق", op: "طارق بيومي", site: "Kabed"},
-        {arabic: "مارينا مول", area: "مختار", op: "هاني عبدالله", site: "Marina Mall"},
-        {arabic: "مجمع الكوت", area: "وليد", op: "هاني عبدالله", site: "AlKout"},
-        {arabic: "مشرف", area: "مختار", op: "هاني عبدالله", site: "Mishref"},
-        {arabic: "مول 360", area: "انور", op: "طارق بيومي", site: "360 Mall"},
-        {arabic: "نادي الصليبخات", area: "عماد", op: "طارق بيومي", site: "Sulebhikat"},
-        {arabic: "هدية", area: "ثروت", op: "هاني عبدالله", site: "Hadiya"}
+        {arabic: "الافينيوز", area: "مرتضى", op: "طارق بيومي", site: "Avenues"},
+        {arabic: "الجابرية بنت الديك", area: "طارق", op: "هاني عبدالله", site: "Jabriya 2 - Jabriya BD"},
+        {arabic: "الجابرية تكا و فرايد", area: "طارق", op: "هاني عبدالله", site: "Jabriya 1 - Jabriya Tikka"},
+        {arabic: "الجهراء الزويخ", area: "وليد", op: "طارق بيومي", site: "Jahra1-Duwaik"},
+        {arabic: "الجهراء الصناعية", area: "ثروت", op: "طارق بيومي", site: "Jahra 2 - Jahra Ind"},
+        {arabic: "الجهراء ليالي الشرق", area: "ثروت", op: "طارق بيومي", site: "Jahra Layaly Elsharq"},
+        {arabic: "الجهراء مجمع مكة", area: "وليد", op: "طارق بيومي", site: "Jahra Makkah"},
+        {arabic: "الخيران أوتليت مول", area: "عماد", op: "هاني عبدالله", site: "Khairan Outlet Mall"},
+        {arabic: "الخيران أويا مول", area: "عماد", op: "هاني عبدالله", site: "Khairan Oia"},
+        {arabic: "الخيول", area: "حجازي", op: "هاني عبدالله", site: "Khioul"},
+        {arabic: "الدسمة وبنيد القار", area: "انور", op: "هاني عبدالله", site: "Dasma"},
+        {arabic: "الرحاب", area: "مختار", op: "طارق بيومي", site: "Rehab"},
+        {arabic: "الرقة", area: "حجازي", op: "هاني عبدالله", site: "Riqqa"},
+        {arabic: "الرقعي", area: "ثروت", op: "طارق بيومي", site: "Reggai"},
+        {arabic: "الري", area: "طارق", op: "هاني عبدالله", site: "Al Rai"},
+        {arabic: "السندباد", area: "طارق", op: "هاني عبدالله", site: "Salmiya 2 - Sindhibad"},
+        {arabic: "السيد ياسين", area: "طارق", op: "هاني عبدالله", site: "Salmiya 4 - Sayed Yasin"},
+        {arabic: "الشرق", area: "انور", op: "هاني عبدالله", site: "Sharq"},
+        {arabic: "الشهداء", area: "وليد", op: "طارق بيومي", site: "Shuhada"},
+        {arabic: "الشويخ واره", area: "ثروت", op: "طارق بيومي", site: "Shuwaikh"},
+        {arabic: "الصليبية الصناعية", area: "مختار", op: "طارق بيومي", site: "Suleibiya"},
+        {arabic: "الضباعية", area: "عماد", op: "هاني عبدالله", site: "Dabaya"},
+        {arabic: "العارضية الجديد", area: "ثروت", op: "طارق بيومي", site: "New Ardiya"},
+        {arabic: "الفحاحيل", area: "عماد", op: "هاني عبدالله", site: "Fahaheel"},
+        {arabic: "الفروانية", area: "مختار", op: "طارق بيومي", site: "Farwaniya"},
+        {arabic: "الفروانية فرع 2", area: "مختار", op: "طارق بيومي", site: "New Farwaniya"},
+        {arabic: "الفنطاس", area: "انور", op: "هاني عبدالله", site: "Fintas"},
+        {arabic: "الفيحاء", area: "وليد", op: "طارق بيومي", site: "Faiha"},
+        {arabic: "القادسية", area: "وليد", op: "طارق بيومي", site: "Qadsiya"},
+        {arabic: "المطار", area: "ثروت", op: "طارق بيومي", site: "Airport"},
+        {arabic: "المنقف", area: "عماد", op: "هاني عبدالله", site: "Mangaf"},
+        {arabic: "النافورة", area: "طارق", op: "هاني عبدالله", site: "Salmiya 1 - Nafura"},
+        {arabic: "الوفرة", area: "حجازي", op: "هاني عبدالله", site: "Wafra"},
+        {arabic: "أبو حليفة", area: "حجازي", op: "هاني عبدالله", site: "Abu Halifa"},
+        {arabic: "أسواق القرين", area: "مرتضى", op: "طارق بيومي", site: "Souq Qurain"},
+        {arabic: "جمعية الزهراء", area: "وليد", op: "طارق بيومي", site: "Zahra"},
+        {arabic: "جمعية الصليبية", area: "مختار", op: "طارق بيومي", site: "Sulaibiya CO-OP"},
+        {arabic: "جمعية العدان والقصور", area: "مرتضى", op: "طارق بيومي", site: "Qurain"},
+        {arabic: "جمعية القيروان", area: "مختار", op: "طارق بيومي", site: "Qairawan"},
+        {arabic: "جمعية أبوفطيرة", area: "عماد", op: "هاني عبدالله", site: "Abu Fatira Co-Op"},
+        {arabic: "جمعية صباح الاحمد", area: "حجازي", op: "هاني عبدالله", site: "Sabah al Ahmed"},
+        {arabic: "جمعية مدينة جابر الأحمد", area: "ثروت", op: "طارق بيومي", site: "Jaber Al-Ahmed"},
+        {arabic: "حولي بارك", area: "وليد", op: "طارق بيومي", site: "Hawally Park"},
+        {arabic: "خيطان العصيمي", area: "مرتضى", op: "طارق بيومي", site: "Khaitan New"},
+        {arabic: "سعد العبدالله", area: "ثروت", op: "طارق بيومي", site: "Saad Al Abdullah"},
+        {arabic: "سلوى", area: "انور", op: "هاني عبدالله", site: "Salwa"},
+        {arabic: "سوق الجليب", area: "مختار", op: "طارق بيومي", site: "Jleeb Al-Shiyoukh"},
+        {arabic: "شارع البحرين", area: "طارق", op: "هاني عبدالله", site: "Salmiya 3 - Bahrain Street"},
+        {arabic: "شرق الاحمدي", area: "حجازي", op: "هاني عبدالله", site: "Ahmadi Ind"},
+        {arabic: "صباح السالم", area: "انور", op: "هاني عبدالله", site: "Sabah Salem"},
+        {arabic: "صباح السالم (العرين)", area: "انور", op: "هاني عبدالله", site: "Sabah-Salem Alareen"},
+        {arabic: "غرب أبو فطيرة", area: "مرتضى", op: "طارق بيومي", site: "West Abu Fatira"},
+        {arabic: "كبد", area: "مختار", op: "طارق بيومي", site: "Kabed"},
+        {arabic: "مارينا مول", area: "طارق", op: "هاني عبدالله", site: "Marina Mall"},
+        {arabic: "مجمع الكوت", area: "عماد", op: "هاني عبدالله", site: "AlKout"},
+        {arabic: "مشرف", area: "انور", op: "هاني عبدالله", site: "Mishref"},
+        {arabic: "مول 360", area: "وليد", op: "طارق بيومي", site: "360 Mall"},
+        {arabic: "نادي الصليبخات", area: "ثروت", op: "طارق بيومي", site: "Sulebhikat"},
+        {arabic: "هدية", area: "حجازي", op: "هاني عبدالله", site: "Hadiya"}
     ];
 
     // ======================== المتغيرات العامة ========================
